@@ -92,39 +92,41 @@
             </div>
           </fieldset>
 
-          <h3 class="form-section-heading">Optional extras</h3>
+          <details class="optional-extras">
+            <summary>Optional extras</summary>
 
-          <div class="field">
-            <label for="pets">Pets</label>
-            <input type="text" id="pets" name="pets">
-          </div>
-          <div class="field">
-            <label for="favorite_food">Favorite food or drink</label>
-            <input type="text" id="favorite_food" name="favorite_food">
-          </div>
+            <div class="field">
+              <label for="pets">Pets</label>
+              <input type="text" id="pets" name="pets">
+            </div>
+            <div class="field">
+              <label for="favorite_food">Favorite food or drink</label>
+              <input type="text" id="favorite_food" name="favorite_food">
+            </div>
 
-          <div class="field">
-            <label for="physical_trait">Appearance</label>
-            <input type="text" id="physical_trait" name="physical_trait">
-          </div>
+            <div class="field">
+              <label for="physical_trait">Appearance</label>
+              <input type="text" id="physical_trait" name="physical_trait">
+            </div>
 
-          <div class="field">
-            <label for="job">Job</label>
-            <input type="text" id="job" name="job">
-          </div>
+            <div class="field">
+              <label for="job">Job</label>
+              <input type="text" id="job" name="job">
+            </div>
 
-          <div class="field">
-            <label for="other_notes">Other notes</label>
-            <p class="form-hint" id="other-notes-hint">
-              Anything else to include in the AI prompt (such as partner named Glorbo, inside joke about pizza, or avoid a topic entirely)
-            </p>
-            <textarea
-              id="other_notes"
-              name="other_notes"
-              rows="3"
-              aria-describedby="other-notes-hint"
-            ></textarea>
-          </div>
+            <div class="field">
+              <label for="other_notes">Other notes</label>
+              <p class="form-hint" id="other-notes-hint">
+                Anything else to include in the AI prompt (such as partner named Glorbo, inside joke about pizza, or avoid a topic entirely)
+              </p>
+              <textarea
+                id="other_notes"
+                name="other_notes"
+                rows="3"
+                aria-describedby="other-notes-hint"
+              ></textarea>
+            </div>
+          </details>
 
           <div class="field">
             <label id="tone-label" for="tone">Tone</label>
@@ -132,6 +134,7 @@
               <select id="tone" name="tone" class="custom-select-native" tabindex="-1" aria-hidden="true">
                 <option value="cheerful">cheerful</option>
                 <option value="wholesome">wholesome</option>
+                <option value="whimsical">whimsical</option>
                 <option value="sarcastic">sarcastic</option>
                 <option value="dramatic">dramatic</option>
                 <option value="absurd">absurd</option>
