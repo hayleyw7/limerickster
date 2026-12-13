@@ -21,7 +21,7 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 1. Open the app and add a **name**, **location**, and **pronouns** (she/her, he/him, or they/them).
 2. Fill in **three hobbies**—they help drive the rhymes.
 3. Expand **Optional extras** to add anything else you like: pets, favorite food or drink, appearance, job, or other notes (inside jokes, a partner’s name, topics to skip, and so on).
-4. Pick a **tone** if you want—cheerful is the default; you can also choose wholesome, whimsical, sarcastic, dramatic, absurd, or romantic.
+4. Pick a **tone** if you want—cheerful is the default; you can also choose wholesome, whimsical, spooky, sarcastic, dramatic, absurd, or romantic.
 5. Generate. You get one limerick back—five lines, matched to what you entered.
 
 ## Tech stack
