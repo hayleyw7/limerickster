@@ -260,9 +260,25 @@ def generate_kit(profile: dict) -> dict:
                 temperature=0.75 if attempt == 0 else 0.3,
             )
         except (APIStatusError, RateLimitError) as e:
+            body = getattr(e, "body", None)
+            error = body.get("error", body) if isinstance(body, dict) else {}
+            json_failed = isinstance(error, dict) and error.get("code") == "json_validate_failed"
+            if getattr(e, "status_code", None) == 400 and json_failed:
+                if attempt == 2:
+                    raise ValueError("Couldn’t generate a complete limerick. Please try again.") from e
+                prompt += "\nReturn one valid JSON object only, with newline escapes inside strings. No Markdown fences."
+                continue
             raise ValueError(_friendly_api_error(e)) from e
 
-        kit = json.loads(response.choices[0].message.content)
+        try:
+            kit = json.loads(response.choices[0].message.content)
+            if not isinstance(kit, dict):
+                raise ValueError("Expected a JSON object.")
+        except (TypeError, ValueError) as e:
+            if attempt == 2:
+                raise ValueError("Couldn’t generate a complete limerick. Please try again.") from e
+            prompt += "\nReturn one valid JSON object only, with newline escapes inside strings. No Markdown fences."
+            continue
         wrong_pronouns = no_pronouns and _has_third_person(kit)
         poem, meter_issues = check_limerick(kit.get("limerick"))
         repeated_location = _repeats_location(poem, location)
