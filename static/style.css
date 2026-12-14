@@ -690,11 +690,11 @@ fieldset.hobbies legend {
   }
 
   .copy-action > button:first-of-type > svg {
-    transform: translateX(0.25rem);
+    transform: translateX(0.25rem) scale(1.1);
   }
 
   .copy-action > button:last-of-type > svg {
-    transform: translateX(-0.25rem);
+    transform: translateX(-0.25rem) scale(1.1);
   }
 
   #limerick-results {
