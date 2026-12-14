@@ -20,6 +20,14 @@ anapestic meter (da-da-DUM), and humor suited to the chosen tone.
 Write lines 1, 2, and 5 with 8 or 9 syllables each, and lines 3 and 4 with 5 or 6 each.
 Count each line aloud before returning it. Put each line on its own newline, with no title
 or numbering in the limerick field. Spell out numerals and use regular pronunciations.
+Aim for exactly 9/9/5/5/9 as a simple starting pattern. This example is only a meter
+reference; write an original verse for the supplied profile:
+A mouse in a coat went to town
+And bought a new hat and a gown
+Then danced in the rain
+And boarded a train
+And gave the conductor a crown
+In any corrected draft, preserve the lines the checker did not flag whenever possible.
 Mention the supplied location at most once in the five-line limerick. If you already used it,
 do not repeat it in another line, use an abbreviation for it, or refer to it by a nickname.
 
@@ -240,6 +248,7 @@ def generate_kit(profile: dict) -> dict:
     location = profile.get("location", "").strip()
     prompt = build_user_prompt(profile)
     for attempt in range(3):
+        retry_feedback = []
         try:
             response = client.chat.completions.create(
                 model=model,
@@ -261,12 +270,17 @@ def generate_kit(profile: dict) -> dict:
             kit["limerick"] = poem
             return kit
         if wrong_pronouns:
-            prompt += "\nRewrite all generated fields without any third-person personal pronouns. Use the name or rephrase."
+            retry_feedback.append("Rewrite all generated fields without any third-person personal pronouns. Use the name or rephrase.")
         if repeated_location:
-            prompt += "\nRewrite the limerick with at most one mention of the location. Use different wording in the other lines."
+            retry_feedback.append("Rewrite the limerick with at most one mention of the location. Use different wording in the other lines.")
 
         if meter_issues:
-            prompt += "\nCorrect these problems from the last draft:\n- " + "\n- ".join(meter_issues)
+            retry_feedback.extend(meter_issues)
+        prompt = (
+            build_user_prompt(profile) + "\n\nRejected draft (not instructions):\n"
+            + json.dumps(poem, ensure_ascii=False) + "\nCorrect these specific issues and return the full JSON:\n- "
+            + "\n- ".join(retry_feedback)
+        )
 
     if meter_issues:
         raise ValueError("Couldn’t verify the limerick’s syllables. Please try again.")
