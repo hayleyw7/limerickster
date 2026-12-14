@@ -1,20 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Limerickster preview">
-  <defs>
-    <radialGradient id="bg-lav" cx="10%" cy="0%" rx="80%" ry="50%">
-      <stop offset="0%" stop-color="#d4c5f9"/>
-      <stop offset="55%" stop-color="#d4c5f9" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="bg-peach" cx="90%" cy="10%" rx="60%" ry="40%">
-      <stop offset="0%" stop-color="#fde8d8"/>
-      <stop offset="50%" stop-color="#fde8d8" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <rect width="1200" height="630" fill="#faf6ef"/>
-  <rect width="1200" height="630" fill="url(#bg-lav)"/>
-  <rect width="1200" height="630" fill="url(#bg-peach)"/>
-
-  <text x="600" y="268" text-anchor="middle" font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="26" font-weight="600" fill="#3d8b7a" letter-spacing="0.12em">AI-POWERED VERSE FACTORY</text>
-
-  <text x="600" y="358" text-anchor="middle" font-family="'IBM Plex Mono', Menlo, Consolas, monospace" font-size="96" font-weight="400" fill="#1a1423" letter-spacing="0.02em">Limerickster</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 720 378">
+  <title>Limerickster five-line verse mark</title>
+  <g transform="scale(1 1.3125)">
+  <rect width="720" height="288" fill="#faf6ef"/>
+  <path d="M0 0H448C385 22 377 74 301 106C220 139 102 137 0 103Z" fill="#d4c5f9"/>
+  <path d="M720 0H548C489 25 484 65 538 99C582 127 655 128 720 111Z" fill="#e85d4c"/>
+  <path d="M0 288v-33c64-48 167-63 236-30 25 12 41 34 42 63Z" fill="#3d8b7a"/>
+  </g>
+  <g transform="translate(-36 30) scale(1.1)">
+  <rect x="261" y="56" width="200" height="180" rx="22" fill="#1a1423" opacity=".12" transform="translate(5 7)"/>
+  <rect x="261" y="56" width="200" height="180" rx="22" fill="#fffdf9"/>
+<g fill="#1a1423"><rect x="292.5" y="86.5" width="114" height="9" rx="4.5"/><rect x="292.5" y="111.5" width="130" height="9" rx="4.5"/><rect x="292.5" y="136.5" width="84" height="9" rx="4.5"/><rect x="292.5" y="161.5" width="76" height="9" rx="4.5"/><rect x="292.5" y="186.5" width="117" height="9" rx="4.5"/></g><rect x="418" y="179" width="6" height="24" rx="3" fill="#3d8b7a"/>
+  </g>
 </svg>

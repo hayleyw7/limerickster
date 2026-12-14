@@ -6,8 +6,8 @@ colorTo: pink
 sdk: docker
 app_port: 7860
 pinned: false
-short_description: Easily create a personalized limerick from a few details.
-thumbnail: https://hayleyw7-limerickster.hf.space/static/og-image.jpg
+short_description: Feed the machine a few quirks. Out pops a limerick.
+thumbnail: https://hayleyw7-limerickster.hf.space/static/og-image.jpg?v=verse-mark-1
 ---
 
 # Limerickster
@@ -18,11 +18,11 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 
 ## How to use it
 
-1. Open the app and add a **name**, **location**, and **pronouns** (she/her, he/him, or they/them).
-2. Fill in **three hobbies**—they help drive the rhymes.
-3. Add anything else you like: pets, favorite food or drink, appearance, job, or other notes (inside jokes, a partner’s name, topics to skip, and so on).
-4. Pick a **tone** if you want—cheerful is the default; you can also choose wholesome, sarcastic, dramatic, absurd, or romantic.
-5. Generate. You get one limerick back—five lines, matched to what you entered.
+1. Enter a **name** and **location**. Pick pronouns or choose **Don't use any**.
+2. Choose a **tone**. **Whimsical** is selected by default.
+3. Fill in **three hobbies**, then expand **Add extra flavor** if you want to add more details.
+4. Generate your limerick. Use the copy button to copy the title and all five lines.
+5. The form stays filled in this browser when you refresh. You can reset the form or clear the poem separately.
 
 ## Tech stack
 
@@ -38,7 +38,7 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 | **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) (`.env`) |
 | **Hosting** | [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces) — Docker SDK, port 7860 |
 
-Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). Pronoun rules, tone, and a word ban are enforced in the system prompt in `ai.py`.
+Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). The app checks for five lines, verifies the syllable counts, and rejects repeated ending words or repeated mentions of the location. The prompt specifies the selected tone and AABBA rhyme scheme.
 
 ## Run locally
 
