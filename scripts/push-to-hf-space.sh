@@ -14,7 +14,7 @@ if [[ -z "${HF_TOKEN:-}" ]]; then
   exit 1
 fi
 
-REMOTE="https://hayleyw7:${HF_TOKEN}@huggingface.co/spaces/hayleyw7/limerickster"
+REMOTE="https://bunhouselabs:${HF_TOKEN}@huggingface.co/spaces/bunhouselabs/limerickster"
 git push "${REMOTE}" main
-echo "Pushed. Live app: https://hayleyw7-limerickster.hf.space/"
-echo "Space admin: https://huggingface.co/spaces/hayleyw7/limerickster"
+echo "Pushed. Live app: https://bunhouselabs-limerickster.hf.space/"
+echo "Space admin: https://huggingface.co/spaces/bunhouselabs/limerickster"

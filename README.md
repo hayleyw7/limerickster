@@ -7,14 +7,14 @@ sdk: docker
 app_port: 7860
 pinned: false
 short_description: Feed the machine a few quirks. Out pops a limerick.
-thumbnail: https://hayleyw7-limerickster.hf.space/static/og-image.jpg?v=verse-mark-2
+thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=verse-mark-2
 ---
 
 # Limerickster
 
 Turn a few details about someone into a custom **five-line limerick**—AABBA rhyme, playful and personal.
 
-**Try it:** https://hayleyw7-limerickster.hf.space/
+**Try it:** https://bunhouselabs-limerickster.hf.space/
 
 ## How to use it
 
