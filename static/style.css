@@ -651,7 +651,23 @@ fieldset.hobbies legend {
 }
 
 
+@media (width < 520px) {
+  .form-card .field-row {
+    row-gap: 0;
+  }
+}
+
 @media (max-width: 899px) {
+  .form-card {
+    --mobile-heading-size: clamp(1rem, 4.8vw, 1.35rem);
+    /* Match the inset above the title, which is centered in a 44px header row. */
+    padding-block-end: calc(1.5rem + (2.75rem - 1.5 * var(--mobile-heading-size)) / 2);
+  }
+
+  .form-card #submit-btn {
+    display: block;
+  }
+
   .subtitle > span {
     display: block;
   }
@@ -660,7 +676,10 @@ fieldset.hobbies legend {
     position: relative;
   }
 
-  .form-panel-header h2,
+  .form-panel-header h2 {
+    font-size: var(--mobile-heading-size);
+  }
+
   .limerick-panel-header h2,
   #limerick-results .limerick-placeholder,
   #limerick-results .limerick {
