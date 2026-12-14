@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import APIStatusError, OpenAI, RateLimitError
+from rate_alerts import report_groq_rate_limit
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -138,6 +139,7 @@ def _friendly_api_error(exc: Exception) -> str:
             "and set GROQ_API_KEY in your .env file."
         )
     if status == 429:
+        report_groq_rate_limit()
         return "Groq rate limit reached. Wait a moment and try again."
 
     return f"AI request failed: {text}"

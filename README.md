@@ -56,3 +56,16 @@ The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh`
 ## License
 
 Licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0).
+
+## Private rate-limit notifications
+
+To opt in, create a webhook in a private Discord channel you own, then add its URL as a
+Hugging Face Space **Secret** named `GROQ_RATE_LIMIT_DISCORD_WEBHOOK`. Do not commit the
+URL or put it in client-side settings. With no secret, events are recorded in server
+logs but no messages are sent.
+
+Each generation that returns Groq's rate-limit error enqueues one alert containing
+only the event type and UTC time. Form answers, IP addresses, API keys, and provider
+response bodies are excluded. This is not triggered by the app's own per-IP limit.
+Discord delivery is best effort; if the queue is full, the process restarts, or the
+webhook is unavailable, delivery can fail. The event itself is recorded in server logs.
