@@ -696,10 +696,19 @@ fieldset.hobbies legend {
   }
 
   #limerick-results {
-    /* Fit the visible phone screen, with margins. On shorter screens,
-       still reserve three heading lines and ten wrapped verse lines. */
     position: relative;
+    display: flex;
+    flex-direction: column;
     padding-block-end: 5rem;
-    min-block-size: max(35rem, calc(100svh - 2.5rem));
+    block-size: calc(100svh - 2.5rem);
+  }
+
+  #limerick-results .limerick-panel-header {
+    flex-shrink: 0;
+  }
+
+  #limerick-results .limerick {
+    min-block-size: 0;
+    overflow-y: auto;
   }
 }
