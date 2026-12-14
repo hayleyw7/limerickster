@@ -75,7 +75,7 @@ def _exempt_localhost():
 
 SITE_DESCRIPTION = "Feed the machine a few quirks. Out pops a limerick."
 # Bump when og-image.jpg changes so crawlers (Discord, preview tools) refetch.
-OG_IMAGE_VERSION = "verse-mark-1"
+OG_IMAGE_VERSION = "verse-mark-2"
 
 
 def _public_site_url() -> str:
