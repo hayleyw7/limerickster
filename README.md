@@ -16,6 +16,8 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 
 **Try it:** https://bunhouselabs-limerickster.hf.space/
 
+**Privacy:** [Limerickster privacy policy](https://bunhouselabs.com/limerickster/privacy/).
+
 ## How to use it
 
 1. Enter a **name** and **location**. Pick pronouns or choose **Don't use any**.
