@@ -8,12 +8,14 @@ from queue import Full, Queue
 import re
 from threading import Lock, Thread
 import time
+from uuid import uuid4
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 LOG = logging.getLogger(__name__)
-WEBHOOK = re.compile(r"https://discord\.com/api(?:/v10)?/webhooks/[0-9]+/[A-Za-z0-9_-]+")
+EMAIL_ENDPOINT = "https://api.resend.com/emails"
+EMAIL_ADDRESS = re.compile(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+")
 _PENDING = Queue(maxsize=128)
 _LOCK = Lock()
 _WORKER = None
@@ -24,45 +26,54 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _deliver(url, timestamp):
-    content = f"Limerickster: Groq rate-limited a generation request ({timestamp})."
+def _deliver(api_key, sender, recipient, timestamp, alert_id):
     req = Request(
-        url + "?wait=true",
-        data=json.dumps({"content": content, "allowed_mentions": {"parse": []}}).encode(),
-        headers={"Content-Type": "application/json", "User-Agent": "Limerickster-RateAlerts/1"},
+        EMAIL_ENDPOINT,
+        data=json.dumps({
+            "from": sender,
+            "to": [recipient],
+            "subject": "Limerickster reached its Groq rate limit",
+            "text": f"Groq rate-limited a Limerickster generation at {timestamp}.",
+        }).encode(),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Idempotency-Key": alert_id,
+            "User-Agent": "Limerickster-RateAlerts/1",
+        },
         method="POST",
     )
     opener = build_opener(_NoRedirect)
     for attempt in range(3):
+        delay = 0
         try:
             with opener.open(req, timeout=3):
                 return True
         except HTTPError as exc:
-            delay = 0
             if exc.code == 429:
                 try:
-                    delay = float(exc.headers.get("Retry-After", "0"))
+                    delay = float(exc.headers.get("Retry-After", "1"))
                 except (TypeError, ValueError):
-                    pass
+                    delay = 1
+            elif 500 <= exc.code < 600:
+                delay = 2 ** attempt
             exc.close()
-            if attempt < 2 and 0 < delay <= 30:
-                time.sleep(delay)
-                continue
-            break
         except (OSError, URLError):
-            # A request with an uncertain outcome may already have been delivered.
+            delay = 2 ** attempt
+        if attempt == 2 or not 0 < delay <= 30:
             break
+        time.sleep(delay)
     return False
 
 
 def _send_pending():
     while True:
-        url, timestamp = _PENDING.get()
+        event = _PENDING.get()
         try:
-            if not _deliver(url, timestamp):
+            if not _deliver(*event):
                 LOG.warning("groq_rate_limit_alert_not_delivered")
         except Exception:
-            # A transport exception may contain the credential URL; do not log it.
+            # A transport exception may contain the request configuration; do not log it.
             LOG.warning("groq_rate_limit_alert_not_delivered")
         finally:
             _PENDING.task_done()
@@ -73,10 +84,13 @@ def report_groq_rate_limit():
     global _WORKER
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     LOG.warning("groq_rate_limit timestamp=%s", timestamp)
-    url = os.environ.get("GROQ_RATE_LIMIT_DISCORD_WEBHOOK", "").strip()
-    if not url:
+    api_key = os.environ.get("GROQ_ALERT_RESEND_API_KEY", "").strip()
+    if not api_key:
         return
-    if not WEBHOOK.fullmatch(url):
+    sender = os.environ.get("GROQ_ALERT_FROM", "onboarding@resend.dev").strip()
+    recipient = os.environ.get("GROQ_ALERT_TO", "").strip()
+    if (not EMAIL_ADDRESS.fullmatch(sender) or not EMAIL_ADDRESS.fullmatch(recipient)
+            or not re.fullmatch(r"re_[A-Za-z0-9_-]+", api_key)):
         LOG.warning("groq_rate_limit_alert_invalid_configuration")
         return
     with _LOCK:
@@ -84,6 +98,6 @@ def report_groq_rate_limit():
             if _WORKER is None or not _WORKER.is_alive():
                 _WORKER = Thread(target=_send_pending, name="groq-rate-alerts", daemon=True)
                 _WORKER.start()
-            _PENDING.put_nowait((url, timestamp))
+            _PENDING.put_nowait((api_key, sender, recipient, timestamp, str(uuid4())))
         except (RuntimeError, Full):
             LOG.warning("groq_rate_limit_alert_not_queued")
