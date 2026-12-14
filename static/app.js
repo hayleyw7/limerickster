@@ -43,6 +43,12 @@ function initCustomSelect(wrapper) {
   }
 
   setValue(select.value);
+  select.addEventListener("change", () => setValue(select.value));
+
+  function choose(value) {
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 
   trigger.addEventListener("click", () => {
     if (wrapper.classList.contains("open")) close(false);
@@ -52,7 +58,7 @@ function initCustomSelect(wrapper) {
   menu.addEventListener("click", (e) => {
     const li = e.target.closest(".custom-select-option");
     if (!li) return;
-    setValue(li.dataset.value);
+    choose(li.dataset.value);
     close();
   });
 
@@ -67,7 +73,7 @@ function initCustomSelect(wrapper) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (idx >= 0) {
-        setValue(items[idx].dataset.value);
+        choose(items[idx].dataset.value);
         close();
       }
       return;
@@ -90,17 +96,77 @@ function initCustomSelect(wrapper) {
 document.querySelectorAll("[data-custom-select]").forEach(initCustomSelect);
 
 const form = document.getElementById("profile-form");
-const results = document.getElementById("results");
 const errorMsg = document.getElementById("error-msg");
 const submitBtn = document.getElementById("submit-btn");
 const btnLabel = submitBtn.querySelector(".btn-label");
 const resultsSection = document.getElementById("results");
-const limerickResults = document.getElementById("limerick-results");
 const nameInput = document.getElementById("name");
 const subjectNameEl = document.getElementById("limerick-subject-name");
 const limerickEl = document.getElementById("limerick");
+const limerickPlaceholder = document.getElementById("limerick-placeholder");
+const limerickTitle = document.getElementById("limerick-title");
+const poemLoading = document.getElementById("poem-loading");
+const clearFormBtn = document.getElementById("clear-form");
+const clearFormStatus = document.getElementById("clear-form-status");
+const clearLimerickBtn = document.getElementById("clear-limerick");
+const copyLimerickBtn = document.getElementById("copy-limerick");
+const copyLimerickStatus = document.getElementById("copy-limerick-status");
+let copyablePoem = "";
 let hasGenerated = false;
+let displayedSubject = null;
+const draftKey = "limerickster.form.v1";
+const feedbackTimers = new WeakMap();
+
+function showActionFeedback(element, message) {
+  clearTimeout(feedbackTimers.get(element));
+  element.textContent = message;
+  if (message) {
+    feedbackTimers.set(element, setTimeout(() => {
+      element.textContent = "";
+    }, 3000));
+  }
+}
+
+function setCopyablePoem(text) {
+  copyablePoem = text.trim() ? `${limerickTitle.textContent.trim()}\n\n${text}` : "";
+  copyLimerickBtn.disabled = !copyablePoem;
+  clearLimerickBtn.disabled = !copyablePoem;
+  showActionFeedback(copyLimerickStatus, "");
+}
+
+copyLimerickBtn.addEventListener("click", async () => {
+  const poem = copyablePoem;
+  if (!poem.trim()) return;
+  try {
+    await navigator.clipboard.writeText(poem);
+    if (copyablePoem === poem) showActionFeedback(copyLimerickStatus, "Copied.");
+  } catch {
+    if (copyablePoem === poem) showActionFeedback(copyLimerickStatus, "Copy failed");
+  }
+});
 let typewriterTimer = null;
+
+clearLimerickBtn.addEventListener("click", () => {
+  if (!copyablePoem) return;
+  cancelTypewriter();
+  setCopyablePoem("");
+  setPoemActivity();
+  limerickEl.replaceChildren();
+  limerickEl.classList.remove("is-typing", "is-done");
+  limerickEl.hidden = true;
+  hasGenerated = false;
+  displayedSubject = null;
+  updateLimerickHeading();
+  showError("");
+  setLoading(false);
+  showActionFeedback(copyLimerickStatus, "Poem cleared.");
+});
+
+function setPoemActivity(label = "") {
+  poemLoading.hidden = !label;
+  if (label) poemLoading.setAttribute("aria-label", label);
+  else poemLoading.removeAttribute("aria-label");
+}
 
 function cancelTypewriter() {
   if (typewriterTimer !== null) {
@@ -111,22 +177,34 @@ function cancelTypewriter() {
 
 function typeLimerick(el, text) {
   cancelTypewriter();
-  const fullText = text || "";
+  const fullText = (text || "").replace(/\r\n?/g, "\n");
+  limerickPlaceholder.hidden = true;
+  setPoemActivity();
   el.hidden = false;
   el.classList.remove("is-done");
+  el.replaceChildren();
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    el.textContent = fullText;
-    return;
+  function addLine(content = "") {
+    const line = document.createElement("span");
+    line.className = "limerick-line";
+    const value = document.createTextNode(content);
+    line.append(value);
+    if (el.childNodes.length) el.append(document.createTextNode("\n"));
+    el.append(line);
+    return { line, value };
   }
 
-  el.textContent = "";
-  const textSpan = document.createElement("span");
-  textSpan.className = "limerick-text";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    fullText.split("\n").forEach((line) => addLine(line));
+    el.classList.add("is-done");
+    setCopyablePoem(fullText);
+    return;
+  }
+  let current = addLine();
   const cursor = document.createElement("span");
   cursor.className = "limerick-cursor";
   cursor.setAttribute("aria-hidden", "true");
-  el.append(textSpan, cursor);
+  current.line.append(cursor);
   el.classList.add("is-typing");
 
   let index = 0;
@@ -138,6 +216,7 @@ function typeLimerick(el, text) {
     el.classList.remove("is-typing");
     el.classList.add("is-done");
     cursor.remove();
+    setCopyablePoem(fullText);
   }
 
   function tick() {
@@ -146,7 +225,12 @@ function typeLimerick(el, text) {
       return;
     }
     const ch = fullText[index++];
-    textSpan.textContent += ch;
+    if (ch === "\n") {
+      current = addLine();
+      current.line.append(cursor);
+    } else {
+      current.value.appendData(ch);
+    }
     const delay = ch === "\n" ? newlineDelay : charDelay;
     typewriterTimer = window.setTimeout(tick, delay);
   }
@@ -155,18 +239,68 @@ function typeLimerick(el, text) {
 }
 
 function updateLimerickHeading() {
-  const display = nameInput.value.trim();
+  const display = displayedSubject ?? nameInput.value.trim();
   subjectNameEl.textContent = display ? ` ${display}` : "…";
 }
 
-nameInput.addEventListener("input", () => updateLimerickHeading());
-updateLimerickHeading();
+function syncFormSelects() {
+  form.querySelectorAll("select").forEach((select) => select.dispatchEvent(new Event("change")));
+}
+
+function restoreDraft() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || "{}");
+    for (const [name, value] of Object.entries(stored)) {
+      const field = form.elements.namedItem(name);
+      if (!field || typeof value !== "string") continue;
+      if (field instanceof HTMLSelectElement && ![...field.options].some((opt) => opt.value === value)) continue;
+      field.value = field.maxLength >= 0
+        ? value.slice(0, field.maxLength).replace(/[\uD800-\uDBFF]$/, "")
+        : value;
+    }
+  } catch {
+    // The form still works when storage is blocked or the draft is malformed.
+  }
+  syncFormSelects();
+  updateLimerickHeading();
+}
+
+function saveDraft() {
+  try {
+    localStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(new FormData(form))));
+  } catch {
+    // Draft persistence is optional in private or restricted browser contexts.
+  }
+}
+
+nameInput.addEventListener("input", updateLimerickHeading);
+form.addEventListener("input", saveDraft);
+form.addEventListener("change", saveDraft);
+clearFormBtn.addEventListener("click", () => {
+  form.reset();
+  syncFormSelects();
+  form.querySelector("details")?.removeAttribute("open");
+  try {
+    localStorage.removeItem(draftKey);
+  } catch {
+    // Clearing the visible form still works.
+  }
+  updateLimerickHeading();
+  nameInput.focus();
+  showActionFeedback(clearFormStatus, "Form cleared.");
+});
+restoreDraft();
 
 function setLoading(loading) {
   submitBtn.disabled = loading;
   if (loading) {
+    setPoemActivity("Composing limerick");
+    limerickEl.hidden = true;
+    limerickPlaceholder.hidden = false;
+    limerickPlaceholder.textContent = "Five lines are happening…";
     btnLabel.textContent = "Composing…";
   } else {
+    limerickPlaceholder.textContent = "Five lines are waiting to happen.";
     btnLabel.textContent = hasGenerated ? "Regenerate Limerick" : "Generate Limerick";
   }
 }
@@ -176,38 +310,36 @@ function showError(message) {
   errorMsg.hidden = !message;
   if (message) {
     cancelTypewriter();
+    setPoemActivity();
+    limerickPlaceholder.hidden = true;
     limerickEl.hidden = true;
     limerickEl.classList.remove("is-typing", "is-done");
-    scrollToLimerick();
-  } else {
-    limerickEl.hidden = false;
+  } else if (limerickEl.hidden) {
+    limerickPlaceholder.hidden = false;
   }
 }
 
-function scrollToLimerick() {
-  const target = resultsSection || limerickResults;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      const offset = 20;
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    });
-  });
+function focusLimerick() {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  resultsSection.focus({ preventScroll: true });
+  resultsSection.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
 }
 
-function renderKit(kit) {
+function renderKit(kit, name) {
+  displayedSubject = name;
+  updateLimerickHeading();
   showError("");
   typeLimerick(limerickEl, kit.limerick || "");
   hasGenerated = true;
-  scrollToLimerick();
 }
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  setCopyablePoem("");
   cancelTypewriter();
   showError("");
-  if (hasGenerated) scrollToLimerick();
   setLoading(true);
+  focusLimerick();
 
   const data = Object.fromEntries(new FormData(form));
 
@@ -228,7 +360,7 @@ form.addEventListener("submit", async (e) => {
       );
     }
 
-    renderKit(payload.kit);
+    renderKit(payload.kit, payload.profile?.name || data.name.trim());
   } catch (err) {
     showError(err.message);
   } finally {

@@ -9,7 +9,7 @@ from flask_limiter.util import get_remote_address
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-from ai import generate_kit
+from ai import PRONOUN_RULES, generate_kit
 
 app = Flask(__name__)
 
@@ -22,7 +22,8 @@ limiter = Limiter(
 
 GENERATE_LIMIT = os.environ.get("RATE_LIMIT_GENERATE", "10 per minute")
 
-VALID_PRONOUNS = {"he/him", "she/her", "they/them"}
+VALID_PRONOUNS = frozenset(PRONOUN_RULES)
+VALID_TONES = {"cheerful", "wholesome", "whimsical", "spooky", "sarcastic", "depressing", "dramatic", "absurd", "romantic", "mischievous", "ominous", "reverent", "roast", "cutesy", "suggestive"}
 
 _MINOR_WORDS = {
     "a", "an", "the", "and", "or", "but", "in", "on", "at", "to", "for", "of", "by", "with",
@@ -72,9 +73,9 @@ def _exempt_localhost():
         return False
     return request.remote_addr in ("127.0.0.1", "::1")
 
-SITE_DESCRIPTION = "Easily create a personalized limerick from a few details."
+SITE_DESCRIPTION = "Feed the machine a few quirks. Out pops a limerick."
 # Bump when og-image.jpg changes so crawlers (Discord, preview tools) refetch.
-OG_IMAGE_VERSION = "ibm-plex"
+OG_IMAGE_VERSION = "verse-mark-1"
 
 
 def _public_site_url() -> str:
@@ -116,16 +117,45 @@ def rate_limit_exceeded(e):
     ), 429
 
 
+TEXT_LIMITS = {
+    "name": 80,
+    "location": 100,
+    "hobby_1": 60,
+    "hobby_2": 60,
+    "hobby_3": 60,
+    "job": 80,
+    "pets": 80,
+    "favorite_food": 60,
+    "physical_trait": 80,
+    "other_notes": 300,
+}
+
+
 @app.route("/")
 @limiter.limit("60 per minute")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", text_limits=TEXT_LIMITS)
 
 
 @app.route("/api/generate", methods=["POST"])
 @limiter.limit(GENERATE_LIMIT)
 def api_generate():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid profile."}), 400
+    for field, limit in TEXT_LIMITS.items():
+        value = data.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, str):
+            return jsonify({"error": "Invalid profile text."}), 400
+        # Match the browser's maxlength counting, including emoji.
+        try:
+            units = len(value.encode("utf-16-le")) // 2
+        except UnicodeEncodeError:
+            return jsonify({"error": "Invalid profile text."}), 400
+        if units > limit:
+            return jsonify({"error": "A profile field exceeds its character limit."}), 400
 
     name = _normalize_field(data.get("name"))
     if not name:
@@ -145,6 +175,10 @@ def api_generate():
     if not hobby_1 or not hobby_2 or not hobby_3:
         return jsonify({"error": "All three hobbies are required."}), 400
 
+    tone = data.get("tone", "whimsical")
+    if not isinstance(tone, str) or tone not in VALID_TONES:
+        return jsonify({"error": "Please select a tone."}), 400
+
     profile = {
         "name": name,
         "location": location,
@@ -157,7 +191,7 @@ def api_generate():
         "favorite_food": (data.get("favorite_food") or "").strip(),
         "physical_trait": (data.get("physical_trait") or "").strip(),
         "other_notes": (data.get("other_notes") or "").strip(),
-        "tone": data.get("tone", "cheerful"),
+        "tone": tone,
     }
 
     try:
