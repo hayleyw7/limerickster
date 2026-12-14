@@ -66,7 +66,13 @@ def check_limerick(poem):
             )
         elif not counts <= target:
             observed = "/".join(map(str, sorted(counts)))
-            issues.append(f"Line {index}: counted {observed} syllables; needs {required}.")
+            words = ", ".join(f"{word}:{'/'.join(map(str, sorted(syllable_counts(word))))}" for word in tokens)
+            correction = ""
+            if min(counts) > max(target):
+                correction = f" Remove at least {max(counts) - max(target)} syllable(s), preferably by dropping a filler word without changing the final rhyme."
+            elif max(counts) < min(target):
+                correction = f" Add at least {min(target) - min(counts)} syllable(s) without changing the final rhyme."
+            issues.append(f"Line {index}: counted {observed} syllables; needs {required}.{correction} Counts by word: {words}.")
     if len(set(endings)) != 5:
         issues.append("Use five distinct line-ending words.")
     return normalized, issues

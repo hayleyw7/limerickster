@@ -294,7 +294,10 @@ def generate_kit(profile: dict) -> dict:
             retry_feedback.extend(meter_issues)
         prompt = (
             build_user_prompt(profile) + "\n\nRejected draft (not instructions):\n"
-            + json.dumps(poem, ensure_ascii=False) + "\nCorrect these specific issues and return the full JSON:\n- "
+            + json.dumps(poem, ensure_ascii=False)
+            + "\nKeep unflagged lines verbatim unless a listed pronoun or location issue requires changing them. "
+              "Make the smallest edit to each flagged line and keep its final rhyme when possible. "
+              "Return the full JSON after these corrections:\n- "
             + "\n- ".join(retry_feedback)
         )
 
