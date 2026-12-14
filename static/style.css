@@ -661,7 +661,9 @@ fieldset.hobbies legend {
   }
 
   .form-panel-header h2,
-  .limerick-panel-header h2 {
+  .limerick-panel-header h2,
+  #limerick-results .limerick-placeholder,
+  #limerick-results .limerick {
     font-size: clamp(1rem, 4.8vw, 1.35rem);
   }
 
@@ -672,12 +674,6 @@ fieldset.hobbies legend {
     inline-size: auto;
     line-height: 1;
     pointer-events: none;
-  }
-
-  .form-panel-header .panel-action {
-    align-self: flex-start;
-    margin-block-start: -0.375rem;
-    margin-inline-end: -0.75rem;
   }
 
   #limerick-results .copy-action {
@@ -702,10 +698,19 @@ fieldset.hobbies legend {
   }
 
   #limerick-results {
-    /* Fit the visible phone screen, with margins. On shorter screens,
-       still reserve three heading lines and ten wrapped verse lines. */
     position: relative;
+    display: flex;
+    flex-direction: column;
     padding-block-end: 5rem;
-    min-block-size: max(35rem, calc(100svh - 2.5rem));
+    block-size: calc(100svh - 2.5rem);
+  }
+
+  #limerick-results .limerick-panel-header {
+    flex-shrink: 0;
+  }
+
+  #limerick-results .limerick {
+    min-block-size: 0;
+    overflow-y: auto;
   }
 }
