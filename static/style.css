@@ -661,7 +661,9 @@ fieldset.hobbies legend {
   }
 
   .form-panel-header h2,
-  .limerick-panel-header h2 {
+  .limerick-panel-header h2,
+  #limerick-results .limerick-placeholder,
+  #limerick-results .limerick {
     font-size: clamp(1rem, 4.8vw, 1.35rem);
   }
 
