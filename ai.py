@@ -20,14 +20,19 @@ anapestic meter (da-da-DUM), and humor suited to the chosen tone.
 Write lines 1, 2, and 5 with 8 or 9 syllables each, and lines 3 and 4 with 5 or 6 each.
 Count each line aloud before returning it. Put each line on its own newline, with no title
 or numbering in the limerick field. Spell out numerals and use regular pronunciations.
-Aim for exactly 9/9/5/5/9 as a simple starting pattern. This example is only a meter
-reference; write an original verse for the supplied profile:
-A mouse in a coat went to town
-And bought a new hat and a gown
-Then danced in the rain
-And boarded a train
-And gave the conductor a crown
-In any corrected draft, preserve the lines the checker did not flag whenever possible.
+Aim for 8/8/5/5/8 syllables. Before writing, pick five distinct rhyme words. Build each
+line backward from its rhyme word using ordinary words with one clear pronunciation.
+Privately count each word, add the counts, and re-count the final wording after any
+edit. Never count the number of words as the number of syllables. Only output the verse,
+not these counts. Here is an original example for meter, not a template for the content:
+A mouse in a coat went to town (1+1+1+1+1+1+1+1 = 8)
+And bought a new hat and a gown (1+1+1+1+1+1+1+1 = 8)
+Then danced in the rain (1+1+1+1+1 = 5)
+And boarded a train (1+2+1+1 = 5)
+And gave the conductor a crown (1+1+1+3+1+1 = 8)
+Do not include numbers or counts in the returned verse. When the checker reports a
+problem, make the smallest edit to the flagged line and re-count it. Keep other lines
+and the final rhyme word unchanged when possible.
 Mention the supplied location at most once in the five-line limerick. If you already used it,
 do not repeat it in another line, use an abbreviation for it, or refer to it by a nickname.
 
@@ -247,6 +252,8 @@ def generate_kit(profile: dict) -> dict:
     no_pronouns = profile.get("pronouns") == "none"
     location = profile.get("location", "").strip()
     prompt = build_user_prompt(profile)
+    best_meter_fallback = None
+    best_meter_issue_count = float("inf")
     for attempt in range(3):
         retry_feedback = []
         try:
@@ -265,9 +272,13 @@ def generate_kit(profile: dict) -> dict:
             json_failed = isinstance(error, dict) and error.get("code") == "json_validate_failed"
             if getattr(e, "status_code", None) == 400 and json_failed:
                 if attempt == 2:
+                    if best_meter_fallback is not None:
+                        return best_meter_fallback
                     raise ValueError("Couldn’t generate a complete limerick. Please try again.") from e
                 prompt += "\nReturn one valid JSON object only, with newline escapes inside strings. No Markdown fences."
                 continue
+            if best_meter_fallback is not None:
+                return best_meter_fallback
             raise ValueError(_friendly_api_error(e)) from e
 
         try:
@@ -276,6 +287,8 @@ def generate_kit(profile: dict) -> dict:
                 raise ValueError("Expected a JSON object.")
         except (TypeError, ValueError) as e:
             if attempt == 2:
+                if best_meter_fallback is not None:
+                    return best_meter_fallback
                 raise ValueError("Couldn’t generate a complete limerick. Please try again.") from e
             prompt += "\nReturn one valid JSON object only, with newline escapes inside strings. No Markdown fences."
             continue
@@ -285,6 +298,12 @@ def generate_kit(profile: dict) -> dict:
         if not wrong_pronouns and not repeated_location and not meter_issues:
             kit["limerick"] = poem
             return kit
+        if (not wrong_pronouns and not repeated_location
+                and len(poem.splitlines()) == 5 and meter_issues
+                and all(issue.startswith("Line ") for issue in meter_issues)
+                and len(meter_issues) < best_meter_issue_count):
+            best_meter_issue_count = len(meter_issues)
+            best_meter_fallback = {**kit, "limerick": poem}
         if wrong_pronouns:
             retry_feedback.append("Rewrite all generated fields without any third-person personal pronouns. Use the name or rephrase.")
         if repeated_location:
@@ -301,6 +320,8 @@ def generate_kit(profile: dict) -> dict:
             + "\n- ".join(retry_feedback)
         )
 
+    if best_meter_fallback is not None:
+        return best_meter_fallback
     if meter_issues:
         raise ValueError("Couldn’t verify the limerick’s syllables. Please try again.")
     if repeated_location:

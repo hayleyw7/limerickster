@@ -38,7 +38,7 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 | **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) (`.env`) |
 | **Hosting** | [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces) — Docker SDK, port 7860 |
 
-Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). The app checks for five lines, verifies the syllable counts, and rejects repeated ending words or repeated mentions of the location. The prompt specifies the selected tone and AABBA rhyme scheme.
+Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). The app checks for five lines, checks syllable counts, and rejects repeated ending words or repeated mentions of the location. If retries cannot fix the meter, it returns the best otherwise valid five-line draft. The prompt specifies the selected tone and AABBA rhyme scheme.
 
 ## Run locally
 
