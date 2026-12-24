@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 pinned: false
 short_description: Feed the machine a few quirks. Out pops a limerick.
-thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=verse-mark-2
+thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=teal-verse-mark-3
 ---
 
 # Limerickster
