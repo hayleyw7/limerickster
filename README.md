@@ -1,15 +1,3 @@
----
-title: Limerickster
-emoji: ⌨️
-colorFrom: purple
-colorTo: pink
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Feed the machine a few quirks. Out pops a limerick.
-thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=teal-verse-mark-3
----
-
 # ![Limerickster](static/og-image.jpg)
 
 Turn a few details about someone into a custom **five-line limerick** with an AABBA rhyme scheme. Playful and personal.
@@ -42,7 +30,7 @@ Generation is prompt-driven: the model returns structured JSON (limerick plus op
 
 ## Deploy
 
-The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh` pushes code and syncs secrets (HF token + `GROQ_API_KEY`). See `Dockerfile` and `scripts/push-to-hf-space.sh` for the container build.
+The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh` pushes code and syncs secrets (HF token + `GROQ_API_KEY`). The deployment script combines `space-config.yml` with this README for Hugging Face. See `Dockerfile` and `scripts/push-to-hf-space.sh`.
 
 ## License
 
