@@ -7,16 +7,14 @@ sdk: docker
 app_port: 7860
 pinned: false
 short_description: Feed the machine a few quirks. Out pops a limerick.
-thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=verse-mark-2
+thumbnail: https://bunhouselabs-limerickster.hf.space/static/og-image.jpg?v=teal-verse-mark-3
 ---
 
-# Limerickster
+# ![Limerickster](static/og-image.jpg)
 
-Turn a few details about someone into a custom **five-line limerick**—AABBA rhyme, playful and personal.
+Turn a few details about someone into a custom **five-line limerick** with an AABBA rhyme scheme. Playful and personal.
 
-**Try it:** https://bunhouselabs-limerickster.hf.space/
-
-**Privacy:** [Limerickster privacy policy](https://bunhouselabs.com/limerickster/privacy/).
+**[Try Limerickster](https://bunhouselabs-limerickster.hf.space/)** · [Privacy Policy](https://bunhouselabs.com/limerickster/privacy/)
 
 ## How to use it
 
@@ -30,26 +28,17 @@ Turn a few details about someone into a custom **five-line limerick**—AABBA rh
 
 | Layer | What |
 | --- | --- |
-| **Language** | Python 3.11 (Docker / Hugging Face Space); local dev may use 3.8+ |
+| **Language** | Python 3.11 (Docker / Hugging Face Space) |
 | **Web** | [Flask](https://flask.palletsprojects.com/) — server-rendered UI and a JSON API |
 | **Production server** | [Gunicorn](https://gunicorn.org/) |
 | **Frontend** | Vanilla HTML, CSS, and JavaScript (Jinja templates, no React/Vue) |
 | **AI** | [Groq](https://groq.com/) — OpenAI-compatible API; default model **Llama 3.3 70B** (`llama-3.3-70b-versatile`) |
 | **AI client** | [OpenAI Python SDK](https://github.com/openai/openai-python) pointed at Groq’s base URL |
 | **Rate limiting** | [Flask-Limiter](https://flask-limiter.readthedocs.io/) (in-memory store) |
-| **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) (`.env`) |
+| **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) |
 | **Hosting** | [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces) — Docker SDK, port 7860 |
 
 Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). The app checks for five lines, checks syllable counts, and rejects repeated ending words or repeated mentions of the location. If retries cannot fix the meter, it returns the best otherwise valid five-line draft. The prompt specifies the selected tone and AABBA rhyme scheme.
-
-## Run locally
-
-1. Clone the repo and create a virtualenv (optional but recommended).
-2. Install dependencies: `pip install -r requirements.txt`
-3. Copy `.env.example` to `.env` and set a free **Groq** API key from [console.groq.com](https://console.groq.com/keys).
-4. Start the dev server: `python app.py` (defaults to `http://127.0.0.1:8080`).
-
-Optional env vars: `GROQ_MODEL`, `PORT`, `SITE_URL`, `RATE_LIMIT_GENERATE`, `RATE_LIMIT_DEFAULT`.
 
 ## Deploy
 

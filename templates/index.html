@@ -18,30 +18,31 @@
   <meta property="og:site_name" content="Limerickster">
   <meta property="og:title" content="Limerickster">
   <meta property="og:description" content="{{ site_description }}">
-  <meta property="og:image" content="{{ site_og_image or url_for('static', filename='og-image.jpg', _external=True) }}">
-  <meta property="og:image:secure_url" content="{{ site_og_image or url_for('static', filename='og-image.jpg', _external=True) }}">
+  <meta property="og:image" content="{{ site_og_image or url_for('static', filename='og-image.jpg', v='teal-verse-mark-3', _external=True) }}">
+  <meta property="og:image:secure_url" content="{{ site_og_image or url_for('static', filename='og-image.jpg', v='teal-verse-mark-3', _external=True) }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Five lines of verse on a cream page with lavender, salmon, and turquoise shapes">
+  <meta property="og:image:alt" content="Limerickster wordmark and five-line verse icon on teal">
   <meta property="og:url" content="{{ site_canonical_url or request.url_root }}">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Limerickster">
   <meta name="twitter:description" content="{{ site_description }}">
-  <meta name="twitter:image" content="{{ site_og_image or url_for('static', filename='og-image.jpg', _external=True) }}">
+  <meta name="twitter:image" content="{{ site_og_image or url_for('static', filename='og-image.jpg', v='teal-verse-mark-3', _external=True) }}">
   <link rel="canonical" href="{{ site_canonical_url or request.url_root }}">
-  <meta name="twitter:image:alt" content="Five lines of verse on a cream page with lavender, salmon, and turquoise shapes">
+  <meta name="twitter:image:alt" content="Limerickster wordmark and five-line verse icon on teal">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <div class="page">
     <header class="hero">
-      <h1>Limerickster</h1>
+      <h1><img class="hero-mark" src="{{ url_for('static', filename='favicon.svg', v='verse-mark-2') }}" alt="" width="56" height="56"><span>Limerickster</span></h1>
       <p class="subtitle"><span>Feed the machine a few quirks.</span> <span>Out pops a limerick.</span></p>
     </header>
 
@@ -60,17 +61,17 @@
         </div>
         <form id="profile-form" autocomplete="off">
           <div class="field">
-            <label for="name">Name <span class="req">*</span></label>
+            <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
             <input type="text" id="name" name="name" maxlength="{{ text_limits.name }}" required>
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="location">Location <span class="req">*</span></label>
+              <label for="location">Location <span class="req" aria-hidden="true">*</span></label>
               <input type="text" id="location" name="location" maxlength="{{ text_limits.location }}" required>
             </div>
             <div class="field">
-              <label id="pronouns-label" for="pronouns">Pronouns <span class="req">*</span></label>
+              <label id="pronouns-label" for="pronouns">Pronouns <span class="req" aria-hidden="true">*</span></label>
               <div class="custom-select" data-custom-select>
                 <select id="pronouns" name="pronouns" class="custom-select-native" required tabindex="-1" aria-hidden="true">
                   <option value="he/him">he/him</option>
@@ -79,17 +80,17 @@
                   <option value="they/them" selected>they/them</option>
                   <option value="none">Don't use any</option>
                 </select>
-                <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pronouns-label pronouns-display">
+                <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pronouns-label pronouns-display" aria-controls="pronouns-menu">
                   <span class="custom-select-value" id="pronouns-display"></span>
                   <span class="custom-select-chevron" aria-hidden="true"></span>
                 </button>
-                <ul class="custom-select-menu" role="listbox" tabindex="-1" hidden></ul>
+                <ul id="pronouns-menu" class="custom-select-menu" role="listbox" aria-labelledby="pronouns-label" tabindex="-1" hidden></ul>
               </div>
             </div>
           </div>
 
           <div class="field">
-            <label id="tone-label" for="tone">Tone <span class="req">*</span></label>
+            <label id="tone-label" for="tone">Tone <span class="req" aria-hidden="true">*</span></label>
             <div class="custom-select" data-custom-select>
               <select id="tone" name="tone" class="custom-select-native" required tabindex="-1" aria-hidden="true">
                 <option value="absurd">absurd</option>
@@ -108,11 +109,11 @@
                 <option value="whimsical" selected>whimsical</option>
                 <option value="wholesome">wholesome</option>
               </select>
-              <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tone-label tone-display">
+              <button type="button" class="custom-select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tone-label tone-display" aria-controls="tone-menu">
                 <span class="custom-select-value" id="tone-display"></span>
                 <span class="custom-select-chevron" aria-hidden="true"></span>
               </button>
-              <ul class="custom-select-menu" role="listbox" tabindex="-1" hidden></ul>
+              <ul id="tone-menu" class="custom-select-menu" role="listbox" aria-labelledby="tone-label" tabindex="-1" hidden></ul>
             </div>
           </div>
 
@@ -120,15 +121,15 @@
             <legend>Hobbies <span class="req" aria-hidden="true">*</span></legend>
             <div class="field">
               <label for="hobby_1" class="sr-only">Hobby 1</label>
-              <input type="text" id="hobby_1" name="hobby_1" maxlength="{{ text_limits.hobby_1 }}" required>
+              <input type="text" id="hobby_1" name="hobby_1" placeholder="First hobby" maxlength="{{ text_limits.hobby_1 }}" required>
             </div>
             <div class="field">
               <label for="hobby_2" class="sr-only">Hobby 2</label>
-              <input type="text" id="hobby_2" name="hobby_2" maxlength="{{ text_limits.hobby_2 }}" required>
+              <input type="text" id="hobby_2" name="hobby_2" placeholder="Second hobby" maxlength="{{ text_limits.hobby_2 }}" required>
             </div>
             <div class="field">
               <label for="hobby_3" class="sr-only">Hobby 3</label>
-              <input type="text" id="hobby_3" name="hobby_3" maxlength="{{ text_limits.hobby_3 }}" required>
+              <input type="text" id="hobby_3" name="hobby_3" placeholder="Third hobby" maxlength="{{ text_limits.hobby_3 }}" required>
             </div>
           </fieldset>
 
@@ -157,7 +158,7 @@
             <div class="field">
               <label for="other_notes">Other notes</label>
               <p class="form-hint" id="other-notes-hint">
-                Anything else to include in the AI prompt (such as partner named Glorbo, inside joke about pizza, or avoid a topic entirely)
+                Add an inside joke, someone they know, or a topic to avoid.
               </p>
               <textarea
                 id="other_notes"
@@ -195,14 +196,20 @@
             </div>
           </div>
           <p id="limerick-placeholder" class="limerick-placeholder">Five lines are waiting to happen.</p>
-          <p id="error-msg" class="error" hidden></p>
+          <p id="error-msg" class="error" role="alert" hidden></p>
           <pre id="limerick" class="limerick" hidden></pre>
-          <span id="poem-loading" class="poem-loading" role="img" hidden></span>
+          <span id="poem-loading" class="poem-loading" aria-hidden="true" hidden></span>
+          <span id="poem-state-status" class="sr-only" role="status" aria-live="polite"></span>
         </div>
       </section>
     </main>
+    <footer class="page-privacy">
+      <a href="https://bunhouselabs.com/">Bunhouse Labs</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://bunhouselabs.com/limerickster/privacy/">Privacy Policy</a>
+    </footer>
   </div>
 
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </body>
 </html>

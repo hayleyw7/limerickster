@@ -55,6 +55,17 @@ function initCustomSelect(wrapper) {
     else open();
   });
 
+  wrapper.addEventListener("focusout", (e) => {
+    if (!wrapper.contains(e.relatedTarget)) close(false);
+  });
+
+  trigger.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      open();
+    }
+  });
+
   menu.addEventListener("click", (e) => {
     const li = e.target.closest(".custom-select-option");
     if (!li) return;
@@ -76,6 +87,11 @@ function initCustomSelect(wrapper) {
         choose(items[idx].dataset.value);
         close();
       }
+      return;
+    }
+    if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      (e.key === "Home" ? items[0] : items[items.length - 1]).focus();
       return;
     }
     if (e.key === "ArrowDown") {
@@ -106,6 +122,7 @@ const limerickEl = document.getElementById("limerick");
 const limerickPlaceholder = document.getElementById("limerick-placeholder");
 const limerickTitle = document.getElementById("limerick-title");
 const poemLoading = document.getElementById("poem-loading");
+const poemStateStatus = document.getElementById("poem-state-status");
 const clearFormBtn = document.getElementById("clear-form");
 const clearFormStatus = document.getElementById("clear-form-status");
 const clearLimerickBtn = document.getElementById("clear-limerick");
@@ -131,6 +148,7 @@ function setCopyablePoem(text) {
   copyablePoem = text.trim() ? `${limerickTitle.textContent.trim()}\n\n${text}` : "";
   copyLimerickBtn.disabled = !copyablePoem;
   clearLimerickBtn.disabled = !copyablePoem;
+  poemStateStatus.textContent = copyablePoem ? "Limerick ready." : "";
   showActionFeedback(copyLimerickStatus, "");
 }
 
@@ -159,13 +177,13 @@ clearLimerickBtn.addEventListener("click", () => {
   updateLimerickHeading();
   showError("");
   setLoading(false);
+  resultsSection.focus({ preventScroll: true });
   showActionFeedback(copyLimerickStatus, "Poem cleared.");
 });
 
 function setPoemActivity(label = "") {
   poemLoading.hidden = !label;
-  if (label) poemLoading.setAttribute("aria-label", label);
-  else poemLoading.removeAttribute("aria-label");
+  if (label) poemStateStatus.textContent = `${label}.`;
 }
 
 function cancelTypewriter() {
@@ -309,6 +327,7 @@ function showError(message) {
   errorMsg.textContent = message;
   errorMsg.hidden = !message;
   if (message) {
+    poemStateStatus.textContent = "";
     cancelTypewriter();
     setPoemActivity();
     limerickPlaceholder.hidden = true;
