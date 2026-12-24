@@ -199,7 +199,7 @@ def api_generate():
         return jsonify({"profile": profile, "kit": kit})
     except ValueError as e:
         msg = str(e)
-        status = 503 if "quota" in msg.lower() or "billing" in msg.lower() else 500
+        status = 503 if any(term in msg.lower() for term in ("quota", "billing", "rate limit")) else 500
         return jsonify({"error": msg}), status
     except Exception as e:
         return jsonify({"error": f"Generation failed: {e}"}), 500

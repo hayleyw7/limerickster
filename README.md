@@ -32,10 +32,6 @@ Generation is prompt-driven: the model returns structured JSON (limerick plus op
 
 The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh` pushes code and syncs secrets (HF token + `GROQ_API_KEY`). The deployment script combines `space-config.yml` with this README for Hugging Face. See `Dockerfile` and `scripts/push-to-hf-space.sh`.
 
-## License
-
-Licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0).
-
 ## Private rate-limit emails
 
 On the Hugging Face Space, add a sending-only Resend key as a server-side secret
@@ -50,3 +46,7 @@ the event type and UTC time. No form answers, IP addresses, or provider error bo
 are included. The app's own per-IP limit does not trigger email. Delivery is best
 effort and subject to provider quotas, service availability, and process restarts;
 each event is also recorded in server logs.
+
+## License
+
+Licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0).
