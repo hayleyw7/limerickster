@@ -1,57 +1,36 @@
----
-title: Limerickster
-emoji: ⌨️
-colorFrom: purple
-colorTo: pink
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Easily create a personalized limerick from a few details.
-thumbnail: https://hayleyw7-limerickster.hf.space/static/og-image.jpg
----
+# ![Limerickster](static/og-image.jpg)
 
-# Limerickster
+Turn a few details about someone into a custom **five-line limerick** with an AABBA rhyme scheme. Playful and personal.
 
-Turn a few details about someone into a custom **five-line limerick**—AABBA rhyme, playful and personal.
-
-**Try it:** https://hayleyw7-limerickster.hf.space/
+**[Try Limerickster](https://bunhouselabs-limerickster.hf.space/)** · [Privacy Policy](https://bunhouselabs.com/limerickster/privacy/)
 
 ## How to use it
 
-1. Open the app and add a **name**, **location**, and **pronouns** (she/her, he/him, or they/them).
-2. Fill in **three hobbies**—they help drive the rhymes.
-3. Add anything else you like: pets, favorite food or drink, appearance, job, or other notes (inside jokes, a partner’s name, topics to skip, and so on).
-4. Pick a **tone** if you want—cheerful is the default; you can also choose wholesome, sarcastic, dramatic, absurd, or romantic.
-5. Generate. You get one limerick back—five lines, matched to what you entered.
+1. Enter a **name** and **location**. Pick pronouns or choose **Don't use any**.
+2. Choose a **tone**. **Whimsical** is selected by default.
+3. Fill in **three hobbies**, then expand **Add extra flavor** if you want to add more details.
+4. Generate your limerick. Use the copy button to copy the title and all five lines.
+5. The form stays filled in this browser when you refresh. You can reset the form or clear the poem separately.
 
 ## Tech stack
 
 | Layer | What |
 | --- | --- |
-| **Language** | Python 3.11 (Docker / Hugging Face Space); local dev may use 3.8+ |
+| **Language** | Python 3.11 (Docker / Hugging Face Space) |
 | **Web** | [Flask](https://flask.palletsprojects.com/) — server-rendered UI and a JSON API |
 | **Production server** | [Gunicorn](https://gunicorn.org/) |
 | **Frontend** | Vanilla HTML, CSS, and JavaScript (Jinja templates, no React/Vue) |
 | **AI** | [Groq](https://groq.com/) — OpenAI-compatible API; default model **Llama 3.3 70B** (`llama-3.3-70b-versatile`) |
 | **AI client** | [OpenAI Python SDK](https://github.com/openai/openai-python) pointed at Groq’s base URL |
 | **Rate limiting** | [Flask-Limiter](https://flask-limiter.readthedocs.io/) (in-memory store) |
-| **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) (`.env`) |
+| **Config** | Environment variables via [python-dotenv](https://github.com/theskumar/python-dotenv) |
 | **Hosting** | [Hugging Face Spaces](https://huggingface.co/docs/hub/spaces) — Docker SDK, port 7860 |
 
-Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). Pronoun rules, tone, and a word ban are enforced in the system prompt in `ai.py`.
-
-## Run locally
-
-1. Clone the repo and create a virtualenv (optional but recommended).
-2. Install dependencies: `pip install -r requirements.txt`
-3. Copy `.env.example` to `.env` and set a free **Groq** API key from [console.groq.com](https://console.groq.com/keys).
-4. Start the dev server: `python app.py` (defaults to `http://127.0.0.1:8080`).
-
-Optional env vars: `GROQ_MODEL`, `PORT`, `SITE_URL`, `RATE_LIMIT_GENERATE`, `RATE_LIMIT_DEFAULT`.
+Generation is prompt-driven: the model returns structured JSON (limerick plus optional kit fields like rhyme bank and writing tips). The app checks for five lines, checks syllable counts, and rejects repeated ending words or repeated mentions of the location. If retries cannot fix the meter, it returns the best otherwise valid five-line draft. The prompt specifies the selected tone and AABBA rhyme scheme.
 
 ## Deploy
 
-The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh` pushes code and syncs secrets (HF token + `GROQ_API_KEY`). See `Dockerfile` and `scripts/push-to-hf-space.sh` for the container build.
+The live app runs as a **Docker Space** on Hugging Face. `scripts/deploy-all.sh` pushes code and syncs secrets (HF token + `GROQ_API_KEY`). The deployment script combines `space-config.yml` with this README for Hugging Face. See `Dockerfile` and `scripts/push-to-hf-space.sh`.
 
 ## License
 

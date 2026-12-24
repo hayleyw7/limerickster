@@ -1,15 +1,15 @@
 {
   "name": "Limerickster",
   "short_name": "Limerickster",
-  "description": "Easily create a personalized limerick from a few details.",
+  "description": "Feed the machine a few quirks. Out pops a limerick.",
   "icons": [
     {
-      "src": "/static/apple-touch-icon.png",
+      "src": "/static/apple-touch-icon.png?v=verse-mark-2",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/static/favicon-32.png",
+      "src": "/static/favicon-32.png?v=verse-mark-2",
       "sizes": "32x32",
       "type": "image/png"
     }

@@ -3,6 +3,7 @@
 
 import urllib.request
 from pathlib import Path
+from xml.etree import ElementTree
 from typing import List, Optional
 
 from PIL import Image, ImageDraw, ImageFont
@@ -112,58 +113,42 @@ def _center_text(
         x += draw.textbbox((0, 0), ch, font=font)[2] - draw.textbbox((0, 0), ch, font=font)[0] + letter_spacing
 
 
+def verse_icon(size: int) -> Image.Image:
+    """Draw the current favicon's five-line mark directly from its SVG geometry."""
+    root = ElementTree.parse(STATIC / "favicon.svg").getroot()
+    scale = size * 4 / 64
+    icon = Image.new("RGBA", (size * 4, size * 4), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(icon)
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+
+    def draw_rect(rect, fallback):
+        a = rect.attrib
+        x, y = float(a.get("x", 0)), float(a.get("y", 0))
+        w, h = float(a["width"]), float(a["height"])
+        box = (round(x * scale), round(y * scale), round((x + w) * scale) - 1, round((y + h) * scale) - 1)
+        draw.rounded_rectangle(box, radius=round(float(a.get("rx", 0)) * scale), fill=a.get("fill", fallback))
+
+    for rect in root.findall("svg:rect", ns):
+        draw_rect(rect, CREAM)
+    for group in root.findall("svg:g", ns):
+        for rect in group.findall("svg:rect", ns):
+            draw_rect(rect, group.attrib.get("fill", INK))
+    return icon.resize((size, size), Image.Resampling.LANCZOS)
+
+
 def generate_og() -> None:
-    """Match hero: IBM Plex Sans eyebrow + IBM Plex Mono title."""
-    img = draw_site_background((1200, 630))
+    """Render the approved flat-teal social card with the live verse mark and white title."""
+    img = Image.new("RGBA", (1200, 630), MINT)
+    img.alpha_composite(verse_icon(210), (495, 119))
     draw = ImageDraw.Draw(img)
-
-    eyebrow_font = sans_font(26)
-    title_font = mono_font(96)
-    eyebrow_tracking = 0.12 * 26  # letter-spacing: 0.12em from .eyebrow
-
-    _center_text(
-        draw,
-        248,
-        "AI-POWERED VERSE FACTORY",
-        eyebrow_font,
-        MINT,
-        letter_spacing=eyebrow_tracking,
-    )
-    _center_text(draw, 338, "Limerickster", title_font, INK, letter_spacing=96 * 0.02)
-
-    img.save(STATIC / "og-image.jpg", format="JPEG", quality=88, optimize=True)
+    draw.text((600, 485), "Limerickster", font=mono_font(99), anchor="ms", fill="#ffffff")
+    img.convert("RGB").save(STATIC / "og-image.jpg", format="JPEG", quality=92, optimize=True)
     print(f"Wrote {STATIC / 'og-image.jpg'}")
 
 
 def generate_icon(size: int, out_name: str) -> None:
-    """Match OG/hero: gradient background, mint eyebrow bar, typewriter L."""
-    img = draw_site_background((size, size))
-    draw = ImageDraw.Draw(img)
-    pad = max(2, size // 10)
-
-    bar_h = max(2, size // 10)
-    bar_w = max(size // 2, size - pad * 4)
-    bar_x = (size - bar_w) / 2
-    draw.rounded_rectangle(
-        (bar_x, pad, bar_x + bar_w, pad + bar_h),
-        radius=max(1, size // 32),
-        fill=MINT,
-    )
-
-    font = mono_font(max(10, int(size * 0.46)))
-    letter = "L"
-    bbox = draw.textbbox((0, 0), letter, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    draw.text(((size - tw) / 2, (size - th) / 2 + size * 0.04), letter, font=font, fill=INK)
-
-    dot_r = max(2, size // 10)
-    draw.ellipse(
-        (size - pad - dot_r * 2, size - pad - dot_r * 2, size - pad, size - pad),
-        fill=ACCENT,
-    )
-
     out = STATIC / out_name
-    img.save(out, format="PNG", optimize=True)
+    verse_icon(size).save(out, format="PNG", optimize=True)
     print(f"Wrote {out}")
 
 

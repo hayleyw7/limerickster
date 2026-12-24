@@ -34,7 +34,7 @@ fi
 export HF_TOKEN
 
 echo "→ Pushing to Hugging Face Space…"
-git push "https://hayleyw7:${HF_TOKEN}@huggingface.co/spaces/hayleyw7/limerickster" main
+bash scripts/push-to-hf-space.sh
 
 echo "→ Setting Space secrets…"
 python3 -m pip install -q huggingface_hub
@@ -43,17 +43,17 @@ import os
 from huggingface_hub import HfApi
 
 api = HfApi(token=os.environ["HF_TOKEN"])
-repo = "hayleyw7/limerickster"
+repo = "bunhouselabs/limerickster"
 api.add_space_secret(repo_id=repo, key="GROQ_API_KEY", value=os.environ["GROQ_API_KEY"])
 api.add_space_secret(
     repo_id=repo,
     key="SITE_URL",
-    value="https://hayleyw7-limerickster.hf.space",
+    value="https://bunhouselabs-limerickster.hf.space",
 )
 print("Secrets updated (Space will restart).")
 PY
 
-echo "Live app: https://hayleyw7-limerickster.hf.space/"
-echo "Space admin: https://huggingface.co/spaces/hayleyw7/limerickster"
+echo "Live app: https://bunhouselabs-limerickster.hf.space/"
+echo "Space admin: https://huggingface.co/spaces/bunhouselabs/limerickster"
 echo "When the App tab shows Running, test Generate Limerick."
 echo "For friends: set Space visibility to Public in Settings."
