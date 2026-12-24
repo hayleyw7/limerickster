@@ -34,7 +34,7 @@ fi
 export HF_TOKEN
 
 echo "→ Pushing to Hugging Face Space…"
-git push "https://bunhouselabs:${HF_TOKEN}@huggingface.co/spaces/bunhouselabs/limerickster" main
+bash scripts/push-to-hf-space.sh
 
 echo "→ Setting Space secrets…"
 python3 -m pip install -q huggingface_hub
